@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Climbing hold price calculator</title>
+<meta name="claude:search" content="A price calculator for 3D-printed climbing holds in VND. Enter weight, print hours and hands-on minutes to get cost, retail price and gym price. Rates are editable.">
+<style>
+:root{--bg:#e9ecee;--panel:#fff;--ink:#1d2b33;--mute:#52646e;--grip:#1857c4;--line:#b9c4ca;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151d22;--panel:#202b32;--ink:#eef3f5;--mute:#a7b7bf;--grip:#82adff;--line:#43545e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151d22;--panel:#202b32;--ink:#eef3f5;--mute:#a7b7bf;--grip:#82adff;--line:#43545e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:28rem;margin:auto;padding:1.25rem}
+h1{font-size:1.5rem;margin:0 0 1rem}
+label{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:.6rem 0}
+input{width:8rem;font:inherit;text-align:right;padding:.5rem;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+output{display:block;background:var(--panel);border-radius:14px;padding:1rem;margin:1rem 0;border-top:6px solid var(--grip)}
+output b{display:block;font-size:2.4rem;color:var(--grip)}
+summary{cursor:pointer;margin:1rem 0}
+p{color:var(--mute);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Climbing hold price calculator</h1>
+<label>Weight per hold (g)<input id="g" type="number" min="0" inputmode="decimal"></label>
+<label>Print hours per hold<input id="h" type="number" min="0" step="any" inputmode="decimal"></label>
+<label>Minutes per print job (setup, removal)<input id="j" type="number" min="0" value="10"></label>
+<label>Holds per print job<input id="n" type="number" min="1" value="1"></label>
+<label>Finishing minutes per hold<input id="m" type="number" min="0" value="3"></label>
+<label>One-time design and slicer hours<input id="dh" type="number" min="0" step="any" value="4"></label>
+<label>One-time test print cost (đ)<input id="t" type="number" min="0" value="0"></label>
+<label>Expected sales of this design<input id="u" type="number" min="1" value="50"></label>
+<output id="out" aria-live="polite"></output>
+<details>
+<summary>Change rates</summary>
+<label>PETG per kg (đ)<input id="kg" type="number" min="0" value="120000"></label>
+<label>Machine per hour (đ)<input id="mh" type="number" min="0" value="4000"></label>
+<label>Labor per hour (đ)<input id="lh" type="number" min="0" value="60000"></label>
+<label>Failed prints (%)<input id="f" type="number" min="0" value="10"></label>
+<label>Retail = cost ×<input id="x" type="number" min="1" step="0.1" value="1.5"></label>
+<label>Gym discount (%)<input id="d" type="number" min="0" max="100" value="15"></label>
+</details>
+<p>Prices are rounded up to the next 1,000đ. Bolts, packaging, delivery and VAT are not included.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),v=id=>Math.max(0,parseFloat($(id).value)||0);
+const money=n=>Math.round(n).toLocaleString('en-US')+'đ',up=n=>Math.ceil(n/1000-1e-9)*1000;
+function calc(){
+  if(!v('g')||!v('h')){$('out').textContent='Enter weight and print time to see the price.';return}
+  const cost=(v('g')*v('kg')/1000+v('h')*v('mh'))*(1+v('f')/100)+(v('j')/Math.max(1,v('n'))+v('m'))/60*v('lh')
+    +(v('dh')*v('lh')+v('t'))/Math.max(1,v('u'));
+  const retail=up(cost*v('x')),gym=up(retail*(1-Math.min(v('d'),100)/100));
+  $('out').innerHTML=`Retail price<b>${money(retail)}</b>Gym price: ${money(gym)}<br>Your cost: ${money(cost)}<br>Profit: ${money(retail-cost)} retail, ${money(gym-cost)} gym`;
+}
+document.addEventListener('input',calc);calc();
+</script>
+</body>
+</html>
